@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="minecraft-night">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f0c29">
+<title>Juche TV -- Live Channels & Radio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+
+/* ================================================================
+   MINECRAFT SKY BACKGROUND THEME SYSTEM
+   ================================================================ */
+
+/* -- Night Sky (default) -- */
+:root{
+  --sky-a:#0f0c29;--sky-b:#1a1540;--sky-c:#24205a;
+  --cloud:#2a2650;--cloud-sh:#1e1a3d;
+  --star-opacity:1;
+  --theme-meta:#0f0c29;
+  --bg:transparent;--bg2:rgba(15,12,41,0.55);--bg3:rgba(26,21,64,0.5);--bg4:rgba(36,32,90,0.45);
+  --border:rgba(180,144,255,0.12);--border-hi:rgba(180,144,255,0.28);
+  --red:#b490ff;--red2:#d4b8ff;--red-dim:rgba(180,144,255,0.15);--red-glow:rgba(180,144,255,0.4);
+  --gold:#a78bfa;--text:#e0ddf0;--muted:#6b6390;--muted2:#4a4468;
+  --nav-h:64px;
+  --hd-bg:rgba(180,144,255,0.15);--hd-border:rgba(180,144,255,0.32);--hd-text:#c4b5fd;
+  --res-bg:rgba(167,139,250,0.12);--res-border:rgba(167,139,250,0.28);--res-text:#a78bfa;
+}
+
+/* -- Day Sky -- */
+[data-theme="minecraft-day"]{
+  --sky-a:#5a8fcc;--sky-b:#7ab0e0;--sky-c:#a8d4f5;
+  --cloud:#fff;--cloud-sh:#d0e8f5;
+  --star-opacity:0;
+  --theme-meta:#5a8fcc;
+  --bg:transparent;--bg2:rgba(255,255,255,0.42);--bg3:rgba(255,255,255,0.35);--bg4:rgba(255,255,255,0.28);
+  --border:rgba(70,110,170,0.18);--border-hi:rgba(60,95,155,0.35);
+  --red:#3a5f9a;--red2:#2d4a7a;--red-dim:rgba(58,95,154,0.15);--red-glow:rgba(58,95,154,0.35);
+  --gold:#1e3a60;--text:#0e1f40;--muted:#3d5070;--muted2:#7a90b0;
+  --hd-bg:rgba(58,95,154,0.15);--hd-border:rgba(58,95,154,0.32);--hd-text:#2a4575;
+  --res-bg:rgba(30,58,96,0.12);--res-border:rgba(30,58,96,0.28);--res-text:#1e3a60;
+}
+
+/* -- Dusk / Dawn transition overlay -- */
+:root{
+  --dusk-opacity:0;
+}
+
+html{
+  scroll-behavior:smooth;
+  font-size:15px;
+  background:var(--sky-a);
+  transition:background 2s ease;
+}
+
+/* smooth transitions on ALL theme colour changes */
+*,*::before,*::after{
+  transition:background-color 2s ease, border-color 1.5s ease, color 1.2s ease, box-shadow 1.5s ease, opacity 1s ease;
+}
+
+body{
+  color:var(--text);
+  font-family:'Plus Jakarta Sans',sans-serif;
+  line-height:1.6;overflow-x:hidden;min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+  position:relative;
+}
+body{background:transparent !important;}
+
+/* ===== LAYER 0: Sky Gradient ===== */
+.sky{
+  position:fixed;inset:-50px;z-index:0;
+  background:linear-gradient(180deg,var(--sky-a),var(--sky-b) 40%,var(--sky-c) 70%,var(--sky-b) 100%);
+  transition:background 2s ease;
+}
+
+/* Dusk/dawn warm overlay for transition feel */
+.sky-dusk{
+  position:fixed;inset:-50px;z-index:0;
+  pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,140,60,0.0) 0%,rgba(255,180,80,0.0) 50%,rgba(255,120,40,0.0) 100%);
+  opacity:0;
+  transition:opacity 3s ease, background 3s ease;
+}
+.sky-transitioning .sky-dusk{
+  background:linear-gradient(180deg,rgba(255,100,30,0.25) 0%,rgba(255,160,60,0.35) 40%,rgba(200,80,20,0.2) 100%);
+  opacity:1;
+}
+
+/* ===== LAYER 1: Stars ===== */
+.stars{
+  position:fixed;inset:-50px;z-index:0;pointer-events:none;
+  opacity:var(--star-opacity);
+  transition:opacity 2s ease;
+}
+.star{
+  position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;
+}
+.star.tw{
+  animation:tw 3s ease-in-out infinite alternate;
+}
+@keyframes tw{
+  0%{opacity:0.3;transform:scale(0.8);}
+  100%{opacity:1;transform:scale(1.2);}
+}
+
+/* ===== Sun/Moon celestial object ===== */
+.celestial{
+  position:fixed;z-index:1;pointer-events:none;
+  transition:all 2.5s cubic-bezier(0.4,0,0.2,1);
+}
+/* Night: Moon -- upper left area */
+[data-theme="minecraft-night"] .celestial{
+  top:8%;left:12%;
+  width:40px;height:40px;
+}
+/* Day: Sun -- upper right area */
+[data-theme="minecraft-day"] .celestial{
+  top:6%;right:10%;left:auto;
+  width:52px;height:52px;
+}
+
+/* Pixel moon (3x3 pixel art box-shadow) */
+.moon-pixel{
+  width:10px;height:10px;background:transparent;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  box-shadow:
+    10px 0 0 #d4d0ff, 20px 0 0 #d4d0ff,
+    0 10px 0 #d4d0ff, 10px 10px 0 #c8c4f5, 20px 10px 0 #c8c4f5, 30px 10px 0 #d4d0ff,
+    0 20px 0 #c8c4f5, 10px 20px 0 #c8c4f5, 20px 20px 0 #b8b4e8, 30px 20px 0 #c8c4f5,
+    10px 30px 0 #d4d0ff, 20px 30px 0 #d4d0ff;
+  filter:drop-shadow(0 0 18px rgba(180,160,255,0.7));
+  opacity:1;
+  transition:opacity 2s ease;
+}
+[data-theme="minecraft-day"] .moon-pixel{opacity:0;}
+
+/* Pixel sun (box-shadow pixel art) */
+.sun-pixel{
+  width:10px;height:10px;background:transparent;
+  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  box-shadow:
+    10px 0 0 #ffe066,20px 0 0 #ffe066,30px 0 0 #ffe066,
+    0 10px 0 #ffe066,10px 10px 0 #fff4a0,20px 10px 0 #fff4a0,30px 10px 0 #fff4a0,40px 10px 0 #ffe066,
+    0 20px 0 #ffe066,10px 20px 0 #fff4a0,20px 20px 0 #fffad0,30px 20px 0 #fff4a0,40px 20px 0 #ffe066,
+    0 30px 0 #ffe066,10px 30px 0 #fff4a0,20px 30px 0 #fff4a0,30px 30px 0 #fff4a0,40px 30px 0 #ffe066,
+    10px 40px 0 #ffe066,20px 40px 0 #ffe066,30px 40px 0 #ffe066;
+  filter:drop-shadow(0 0 24px rgba(255,220,60,0.85));
+  opacity:0;
+  transition:opacity 2s ease;
+}
+[data-theme="minecraft-day"] .sun-pixel{opacity:1;}
+
+/* ===== LAYER 2: Scrolling Pixel Clouds ===== */
+.cloud-scroll{
+  position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden;
+}
+.cstrip{
+  position:absolute;display:flex;top:0;left:0;height:100%;
+  will-change:transform;
+}
+.cs1{animation:cd 100s linear infinite}
+.cs2{animation:cd 140s linear infinite}
+.cs3{animation:cd 75s linear infinite}
+@keyframes cd{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-3200px)}
+}
+.c{
+  position:absolute;width:10px;height:10px;background:transparent;
+}
+.ca{
+  box-shadow:
+    20px 0 0 var(--cloud),30px 0 0 var(--cloud),40px 0 0 var(--cloud),
+    10px 10px 0 0.5px var(--cloud),20px 10px 0 0.5px var(--cloud),30px 10px 0 0.5px var(--cloud),40px 10px 0 0.5px var(--cloud),50px 10px 0 0.5px var(--cloud),
+    0 20px 0 var(--cloud),10px 20px 0 0.5px var(--cloud),20px 20px 0 0.5px var(--cloud),30px 20px 0 0.5px var(--cloud),40px 20px 0 0.5px var(--cloud),50px 20px 0 0.5px var(--cloud),60px 20px 0 0.5px var(--cloud),
+    0 30px 0 var(--cloud-sh),10px 30px 0 0.5px var(--cloud-sh),20px 30px 0 0.5px var(--cloud-sh),30px 30px 0 0.5px var(--cloud-sh),40px 30px 0 0.5px var(--cloud-sh),50px 30px 0 0.5px var(--cloud-sh),60px 30px 0 0.5px var(--cloud-sh);
+}
+.cb{
+  box-shadow:
+    30px 0 0 var(--cloud),40px 0 0 var(--cloud),
+    10px 10px 0 0.5px var(--cloud),20px 10px 0 0.5px var(--cloud),30px 10px 0 0.5px var(--cloud),40px 10px 0 0.5px var(--cloud),50px 10px 0 0.5px var(--cloud),60px 10px 0 0.5px var(--cloud),
+    0 20px 0 var(--cloud),10px 20px 0 0.5px var(--cloud),20px 20px 0 0.5px var(--cloud),30px 20px 0 0.5px var(--cloud),40px 20px 0 0.5px var(--cloud),50px 20px 0 0.5px var(--cloud),60px 20px 0 0.5px var(--cloud),70px 20px 0 0.5px var(--cloud),
+    0 30px 0 var(--cloud-sh),10px 30px 0 0.5px var(--cloud-sh),20px 30px 0 0.5px var(--cloud-sh),30px 30px 0 0.5px var(--cloud-sh),40px 30px 0 0.5px var(--cloud-sh),50px 30px 0 0.5px var(--cloud-sh),60px 30px 0 0.5px var(--cloud-sh),70px 30px 0 0.5px var(--cloud-sh);
+}
+.cc{
+  box-shadow:
+    20px 0 0 var(--cloud),30px 0 0 var(--cloud),40px 0 0 var(--cloud),50px 0 0 var(--cloud),
+    10px 10px 0 0.5px var(--cloud),20px 10px 0 0.5px var(--cloud),30px 10px 0 0.5px var(--cloud),40px 10px 0 0.5px var(--cloud),50px 10px 0 0.5px var(--cloud),60px 10px 0 0.5px var(--cloud),
+    0 20px 0 var(--cloud),10px 20px 0 0.5px var(--cloud),20px 20px 0 0.5px var(--cloud),30px 20px 0 0.5px var(--cloud),40px 20px 0 0.5px var(--cloud),50px 20px 0 0.5px var(--cloud),60px 20px 0 0.5px var(--cloud),70px 20px 0 0.5px var(--cloud),80px 20px 0 0.5px var(--cloud),
+    0 30px 0 var(--cloud-sh),10px 30px 0 0.5px var(--cloud-sh),20px 30px 0 0.5px var(--cloud-sh),30px 30px 0 0.5px var(--cloud-sh),40px 30px 0 0.5px var(--cloud-sh),50px 30px 0 0.5px var(--cloud-sh),60px 30px 0 0.5px var(--cloud-sh),70px 30px 0 0.5px var(--cloud-sh),80px 30px 0 0.5px var(--cloud-sh);
+}
+
+/* ================================================================
+   FONT SYSTEM (synced from kctv.html)
+   ================================================================ */
+
+/* Default font: Plus Jakarta Sans (already set on body) */
+/* Minecraft font override */
+[data-font="minecraft"] body{
+  font-family:'Press Start 2P',monospace;
+}
+[data-font="minecraft"] .nav-logo{
+  font-family:'Press Start 2P',monospace !important;
+  font-size:.75rem !important;
+  letter-spacing:0 !important;
+}
+[data-font="minecraft"] .nav-logo sup{
+  font-size:.26rem !important;
+  margin-top:.65rem !important;
+}
+[data-font="minecraft"] .hero-h1{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(1rem,3.5vw,1.6rem);
+  line-height:2.4;
+  letter-spacing:0;
+}
+[data-font="minecraft"] .ch-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:.58rem;
+  line-height:2.2;
+}
+[data-font="minecraft"] .settings-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:.6rem;
+}
+[data-font="minecraft"] .theme-name,
+[data-font="minecraft"] .font-name{
+  font-family:'Press Start 2P',monospace;
+  font-size:.55rem;
+  line-height:1.8;
+}
+[data-font="minecraft"] .hero-sub{
+  font-family:'Press Start 2P',monospace;
+  font-size:.52rem;
+  line-height:2.4;
+}
+
+/* Font card active states */
+.theme-card.active-font-default{border-color:rgba(180,144,255,.45);background:rgba(180,144,255,.08);}
+.theme-card.active-font-default .theme-check{background:var(--red);border-color:var(--red);}
+.theme-card.active-font-default .theme-check svg{opacity:1;}
+[data-theme="minecraft-day"] .theme-card.active-font-default{border-color:rgba(58,95,154,.45);background:rgba(58,95,154,.08);}
+.theme-card.active-font-minecraft{border-color:rgba(132,204,22,.5);background:rgba(132,204,22,.06);}
+.theme-card.active-font-minecraft .theme-check{background:#84cc16;border-color:#84cc16;}
+.theme-card.active-font-minecraft .theme-check svg{opacity:1;}
+
+/* ================================================================
+   END THEME / FONT SYSTEMS
+   ================================================================ */
+
+/* Scanline overlay */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px);
+}
+/* Noise grain overlay */
+body::after{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:9998;
+  opacity:.018;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  background-size:128px 128px;
+}
+
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:var(--sky-a);}
+::-webkit-scrollbar-thumb{background:rgba(180,144,255,.3);border-radius:4px;}
+::-webkit-scrollbar-thumb:hover{background:var(--red);}
+
+/* ── NAV ── */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  height:var(--nav-h);
+  background:rgba(15,12,41,.85);
+  backdrop-filter:blur(32px) saturate(200%);
+  -webkit-backdrop-filter:blur(32px) saturate(200%);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 clamp(1rem,5%,2.5rem);
+  transition:background 2s ease, border-color 1.5s ease;
+}
+[data-theme="minecraft-day"] .nav{
+  background:rgba(70,120,190,.85);
+}
+.nav-line{
+  position:absolute;bottom:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent 0%,var(--red) 25%,var(--gold) 75%,transparent 100%);
+  opacity:.5;
+}
+.nav-logo{
+  font-family:'Press Start 2P',monospace;
+  font-size:.85rem;
+  font-weight:400;
+  letter-spacing:0;
+  color:#fff;
+  text-decoration:none;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  text-shadow:2px 2px 0 rgba(0,0,0,0.5);
+}
+.nav-logo em{color:var(--red);font-style:normal;text-shadow:0 0 24px var(--red-glow);}
+.nav-logo sup{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.28rem;
+  font-weight:600;
+  letter-spacing:1.5px;
+  color:var(--muted);
+  text-transform:uppercase;
+  align-self:flex-start;
+  margin-top:.6rem;
+}
+.nav-signal{
+  display:flex;align-items:center;gap:.55rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;
+  font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--muted);
+}
+.nav-signal-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--red);
+  box-shadow:0 0 10px var(--red-glow);
+  animation:pulseDot 1.4s ease-in-out infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 var(--red-glow);}
+  60%{box-shadow:0 0 0 7px rgba(180,144,255,0);}
+  100%{box-shadow:0 0 0 0 rgba(180,144,255,0);}
+}
+
+/* Local time display in nav */
+.nav-clock{
+  display:inline-flex;align-items:center;gap:.4rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;font-weight:600;letter-spacing:1.5px;
+  color:var(--muted);
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:40px;
+  padding:.32rem .75rem;
+}
+.nav-clock-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--red);
+  flex-shrink:0;
+}
+/* Day: sun icon indicator */
+[data-theme="minecraft-day"] .nav-clock-dot{background:#f59e0b;}
+
+/* ── MAIN LAYOUT ── */
+.main{
+  position:relative;
+  z-index:2;
+  max-width:860px;
+  margin:0 auto;
+  padding:calc(var(--nav-h) + 3rem) clamp(1rem,5%,2rem) 5rem;
+  animation:fadeUp .5s cubic-bezier(.22,1,.36,1) forwards;
+}
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(22px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+/* ── HERO ── */
+.hero{
+  padding:1rem 0 3rem;
+  position:relative;
+}
+.hero::before{
+  content:'';position:absolute;top:-80px;left:-100px;
+  width:600px;height:500px;
+  background:radial-gradient(ellipse at 25% 40%,rgba(180,144,255,.12) 0%,transparent 65%);
+  pointer-events:none;z-index:0;
+}
+.hero::after{
+  content:'';position:absolute;top:-20px;right:-80px;
+  width:400px;height:400px;
+  background:radial-gradient(ellipse at 75% 35%,rgba(212,170,250,.06) 0%,transparent 60%);
+  pointer-events:none;z-index:0;
+}
+[data-theme="minecraft-day"] .hero::before{
+  background:radial-gradient(ellipse at 25% 40%,rgba(90,143,204,.12) 0%,transparent 65%);
+}
+[data-theme="minecraft-day"] .hero::after{
+  background:radial-gradient(ellipse at 75% 35%,rgba(60,110,190,.06) 0%,transparent 60%);
+}
+.hero>*{position:relative;z-index:1;}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:.6rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.6rem;font-weight:600;letter-spacing:3px;
+  text-transform:uppercase;color:var(--red);
+  margin-bottom:1.3rem;
+  background:var(--red-dim);
+  border:1px solid rgba(180,144,255,.22);
+  border-radius:40px;padding:.32rem .9rem;
+}
+[data-theme="minecraft-day"] .hero-eyebrow{
+  border-color:rgba(58,95,154,.22);
+}
+.hero-eyebrow-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--red);
+  animation:pulseDot 1.4s ease-in-out infinite;
+}
+
+.hero-h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2.8rem,9vw,4.6rem);
+  font-weight:800;letter-spacing:-.04em;
+  color:#fff;line-height:.96;margin-bottom:1.1rem;
+  text-shadow:3px 3px 0 rgba(0,0,0,0.4);
+}
+[data-theme="minecraft-day"] .hero-h1{
+  color:#0e1f40;
+  text-shadow:1px 1px 0 rgba(255,255,255,0.25);
+}
+.hero-h1 .line1{
+  display:block;
+  background:linear-gradient(120deg,#ffffff 40%,rgba(255,255,255,.5));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+[data-theme="minecraft-day"] .hero-h1 .line1{
+  background:linear-gradient(120deg,#0e1f40 40%,rgba(14,31,64,.55));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-h1 .line2{
+  display:block;color:var(--red);
+  text-shadow:none;
+  -webkit-text-fill-color:var(--red);
+  filter:drop-shadow(0 0 40px rgba(180,144,255,.35));
+}
+[data-theme="minecraft-day"] .hero-h1 .line2{
+  filter:drop-shadow(0 0 20px rgba(58,95,154,.3));
+}
+.hero-sub{
+  color:var(--muted);
+  font-size:.88rem;
+  max-width:440px;
+  line-height:1.9;
+  font-weight:400;
+}
+
+/* ── STATS ROW ── */
+.stats-row{
+  display:flex;gap:1.2rem;margin:2.2rem 0 0;flex-wrap:wrap;
+}
+.stat-chip{
+  display:flex;align-items:center;gap:.5rem;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:.55rem 1rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.62rem;
+  font-weight:600;
+  letter-spacing:.5px;
+  color:var(--muted);
+  text-transform:uppercase;
+  backdrop-filter:blur(10px);
+}
+.stat-chip b{color:var(--text);font-weight:700;font-size:.72rem;margin-right:.2rem;}
+.stat-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--red);animation:pulseDot 1.4s ease-in-out infinite;flex-shrink:0;}
+
+/* ── SECTION HEADER ── */
+.sec-head{
+  display:flex;align-items:center;gap:.8rem;
+  margin:2.8rem 0 1.1rem;
+}
+.sec-pip{
+  width:2px;height:18px;
+  background:linear-gradient(180deg,var(--red),rgba(180,144,255,.15));
+  border-radius:2px;flex-shrink:0;
+  box-shadow:0 0 10px rgba(180,144,255,.35);
+}
+.sec-lbl{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;font-weight:600;letter-spacing:3px;
+  text-transform:uppercase;color:var(--muted);
+  display:flex;align-items:center;gap:.4rem;
+}
+.sec-lbl svg{width:12px;height:12px;fill:currentColor;}
+.sec-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.sec-count{
+  font-family:'JetBrains Mono',monospace;font-size:.55rem;
+  font-weight:600;letter-spacing:1px;
+  color:var(--muted2);margin-left:auto;flex-shrink:0;
+}
+
+/* ── CHANNEL CARDS ── */
+.ch-list{display:flex;flex-direction:column;gap:.65rem;}
+.ch-item{
+  background:linear-gradient(135deg,var(--bg2) 0%,rgba(15,12,41,.5) 100%);
+  border:1px solid var(--border);
+  border-radius:20px;
+  cursor:pointer;
+  transition:all .3s cubic-bezier(.22,1,.36,1);
+  overflow:hidden;
+  position:relative;
+  text-decoration:none;display:block;
+  backdrop-filter:blur(12px);
+}
+[data-theme="minecraft-day"] .ch-item{
+  background:linear-gradient(135deg,var(--bg2) 0%,rgba(200,225,255,.4) 100%);
+}
+.ch-item::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.06),transparent);
+}
+.ch-item::after{
+  content:'';position:absolute;left:0;top:15%;bottom:15%;width:2.5px;
+  background:linear-gradient(180deg,transparent,var(--red),transparent);
+  border-radius:0 2px 2px 0;
+  opacity:0;transition:opacity .3s;
+}
+.ch-item:hover{
+  border-color:rgba(180,144,255,.3);
+  transform:translateY(-4px) translateX(2px);
+  box-shadow:0 20px 60px rgba(0,0,0,.7),
+             0 0 0 1px rgba(180,144,255,.1),
+             0 0 40px rgba(180,144,255,.06);
+  background:linear-gradient(135deg,rgba(180,144,255,.08) 0%,rgba(15,12,41,.55) 60%);
+}
+[data-theme="minecraft-day"] .ch-item:hover{
+  border-color:rgba(58,95,154,.3);
+  box-shadow:0 12px 40px rgba(0,0,40,.18),
+             0 0 0 1px rgba(58,95,154,.12);
+  background:linear-gradient(135deg,rgba(58,95,154,.1) 0%,rgba(200,225,255,.5) 60%);
+}
+.ch-item:hover::after{opacity:1;}
+.ch-item:active{transform:translateY(0) translateX(0);transition-duration:.1s;}
+.ch-inner{
+  display:flex;align-items:center;
+  padding:1.2rem 1.4rem;
+  gap:1.1rem;
+}
+.ch-num{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.52rem;font-weight:600;letter-spacing:1px;
+  color:var(--muted2);min-width:18px;
+  text-align:right;flex-shrink:0;
+}
+.ch-thumb{
+  width:54px;height:54px;border-radius:15px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:1px solid var(--border-hi);
+  position:relative;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+  transition:all .3s;
+}
+.ch-thumb::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(180,144,255,.16),transparent 60%);
+}
+[data-theme="minecraft-day"] .ch-thumb::after{
+  background:linear-gradient(135deg,rgba(58,95,154,.12),transparent 60%);
+}
+.ch-thumb svg{width:23px;height:23px;fill:var(--red2);position:relative;z-index:1;
+  filter:drop-shadow(0 0 7px rgba(180,144,255,.4));
+  transition:transform .3s;
+}
+.ch-item:hover .ch-thumb{border-color:rgba(180,144,255,.25);}
+.ch-item:hover .ch-thumb svg{transform:scale(1.1);}
+.ch-info{flex:1;min-width:0;}
+.ch-title{
+  font-family:'Syne',sans-serif;
+  font-size:.95rem;font-weight:700;color:var(--text);
+  margin-bottom:.2rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .2s;
+}
+.ch-item:hover .ch-title{color:rgba(255,255,255,1);}
+[data-theme="minecraft-day"] .ch-item:hover .ch-title{color:#0e1f40;}
+.ch-sub{
+  font-size:.68rem;color:var(--muted);font-weight:500;
+  font-family:'JetBrains Mono',monospace;letter-spacing:.3px;
+}
+.ch-right{
+  display:flex;flex-direction:column;align-items:flex-end;gap:.45rem;flex-shrink:0;
+}
+.live-pill{
+  display:inline-flex;align-items:center;gap:.4rem;
+  background:rgba(180,144,255,.1);
+  border:1px solid rgba(180,144,255,.25);
+  border-radius:40px;
+  padding:.22rem .65rem;
+  font-size:.58rem;
+  font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--red2);
+}
+[data-theme="minecraft-day"] .live-pill{
+  background:rgba(58,95,154,.1);
+  border-color:rgba(58,95,154,.25);
+}
+.live-dot{
+  width:5px;height:5px;border-radius:50%;background:var(--red);
+  animation:pulseDot 1.4s ease-in-out infinite;flex-shrink:0;
+}
+.type-pill{
+  font-size:.54rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  border-radius:7px;padding:.18rem .5rem;
+}
+.type-tv{background:rgba(99,102,241,.15);color:#a5b4fc;border:1px solid rgba(99,102,241,.22);}
+.type-radio{background:rgba(34,197,94,.1);color:#86efac;border:1px solid rgba(34,197,94,.2);}
+[data-theme="minecraft-day"] .type-tv{background:rgba(50,60,180,.12);color:#3d55b0;border-color:rgba(50,60,180,.2);}
+[data-theme="minecraft-day"] .type-radio{background:rgba(20,120,60,.1);color:#1a6e3e;border-color:rgba(20,120,60,.2);}
+.ch-arrow{
+  width:18px;height:18px;fill:var(--muted2);
+  transition:fill .25s,transform .25s;flex-shrink:0;
+}
+.ch-item:hover .ch-arrow{fill:var(--red);transform:translateX(4px);}
+
+/* ── FOOTER ── */
+.footer{
+  position:relative;
+  z-index:2;
+  max-width:860px;
+  margin:0 auto;
+  padding:0 clamp(1rem,5%,2rem) 3.5rem;
+  text-align:center;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.52rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--muted2);
+  border-top:1px solid var(--border);
+  padding-top:1.5rem;
+}
+.footer span{color:var(--muted);}
+
+@media(max-width:560px){
+  .ch-inner{padding:1rem 1.1rem;gap:.85rem;}
+  .ch-thumb{width:46px;height:46px;border-radius:12px;}
+  .ch-num{display:none;}
+  .stats-row{gap:.8rem;}
+  .nav-clock{display:none;}
+}
+
+/* ═══ SETTINGS MODAL ═══ */
+.nav-settings-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:40px;
+  padding:.38rem .9rem;
+  color:var(--muted);
+  font-size:.7rem;
+  font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.5px;
+  cursor:pointer;
+  transition:all .2s ease;
+  text-transform:uppercase;
+}
+.nav-settings-btn:hover{color:#fff;border-color:var(--border-hi);background:rgba(255,255,255,.04);}
+[data-theme="minecraft-day"] .nav-settings-btn:hover{color:#0e1f40;}
+.nav-settings-btn svg{width:14px;height:14px;fill:currentColor;transition:transform .4s ease;}
+.nav-settings-btn:hover svg{transform:rotate(60deg);}
+
+.nav-theme-toggle{
+  display:inline-flex;
+  align-items:center;
+  gap:.4rem;
+  background:transparent;
+  border:1px solid var(--border);
+  border-radius:40px;
+  padding:.35rem .8rem;
+  color:var(--muted);
+  font-size:.65rem;
+  font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.5px;
+  cursor:pointer;
+  transition:all .2s ease;
+  text-transform:uppercase;
+}
+.nav-theme-toggle:hover{color:var(--text);border-color:var(--border-hi);background:rgba(255,255,255,.04);}
+
+.settings-overlay{
+  position:fixed;inset:0;z-index:9000;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:1rem;
+}
+.settings-overlay.open{display:flex;}
+.settings-modal{
+  background:var(--bg2);
+  border:1px solid var(--border-hi);
+  border-radius:24px;
+  width:100%;
+  max-width:440px;
+  overflow:hidden;
+  box-shadow:0 40px 120px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.04);
+  animation:modalUp .3s cubic-bezier(.22,1,.36,1) forwards;
+  backdrop-filter:blur(24px);
+}
+@keyframes modalUp{
+  from{opacity:0;transform:translateY(28px) scale(.97);}
+  to{opacity:1;transform:translateY(0) scale(1);}
+}
+.settings-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:1.3rem 1.5rem 1rem;
+  border-bottom:1px solid var(--border);
+}
+.settings-title{
+  font-family:'Syne',sans-serif;
+  font-size:1rem;
+  font-weight:800;
+  color:var(--text);
+  letter-spacing:-.02em;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+}
+.settings-title svg{width:16px;height:16px;fill:var(--muted);}
+.settings-close{
+  width:30px;height:30px;border-radius:50%;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.settings-close:hover{color:#fff;border-color:var(--border-hi);background:rgba(255,255,255,.05);}
+.settings-close svg{width:14px;height:14px;fill:currentColor;}
+.settings-body{
+  padding:1.2rem 1.5rem 1.5rem;
+  display:flex;flex-direction:column;gap:1.4rem;
+}
+.settings-sec-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.53rem;font-weight:700;letter-spacing:2.5px;
+  text-transform:uppercase;color:var(--muted);
+  margin-bottom:.7rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.settings-sec-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.theme-grid{display:flex;flex-direction:column;gap:.55rem;}
+.theme-card{
+  display:flex;align-items:center;gap:.9rem;
+  padding:.85rem 1.1rem;border-radius:14px;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--bg3);
+  transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.theme-card:hover{border-color:var(--border-hi);background:var(--bg4);}
+.theme-card.active-night{border-color:rgba(180,144,255,.5);background:rgba(180,144,255,.08);}
+.theme-card.active-day{border-color:rgba(90,143,204,.5);background:rgba(90,143,204,.12);}
+.theme-swatch{
+  width:44px;height:44px;border-radius:10px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,255,255,.08);
+  overflow:hidden;font-size:1rem;position:relative;
+}
+.swatch-night{background:linear-gradient(180deg,#0f0c29 0%,#1a1540 50%,#24205a 100%);}
+.swatch-day{background:linear-gradient(180deg,#5a8fcc 0%,#7ab0e0 50%,#a8d4f5 100%);}
+.theme-info{flex:1;min-width:0;}
+.theme-name{
+  font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;
+  color:var(--text);margin-bottom:.12rem;
+}
+.theme-desc{
+  font-size:.68rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.2px;line-height:1.5;
+}
+.theme-check{
+  width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);
+  flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all .2s;
+}
+.theme-card.active-night .theme-check{background:var(--red);border-color:var(--red);}
+.theme-card.active-day .theme-check{background:#3a6faa;border-color:#3a6faa;}
+.theme-check svg{width:11px;height:11px;fill:#fff;opacity:0;transition:opacity .15s;}
+.theme-card.active-night .theme-check svg,
+.theme-card.active-day .theme-check svg{opacity:1;}
+
+/* Auto badge in settings */
+.auto-badge{
+  display:inline-flex;align-items:center;gap:.35rem;
+  background:rgba(132,204,22,.1);border:1px solid rgba(132,204,22,.3);
+  border-radius:40px;padding:.2rem .6rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.5rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:#84cc16;margin-left:.5rem;
+}
+.auto-badge.inactive{background:rgba(100,100,100,.1);border-color:rgba(100,100,100,.2);color:var(--muted2);}
+
+</style>
+</head>
+<body>
+
+<!-- Layer 0: Sky Gradient -->
+<div class="sky" id="sky"></div>
+
+<!-- Dusk/Dawn overlay for transition animation -->
+<div class="sky-dusk" id="sky-dusk"></div>
+
+<!-- Layer 1: Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Celestial object (sun/moon) -->
+<div class="celestial" id="celestial">
+  <div class="moon-pixel" id="moon-pixel"></div>
+  <div class="sun-pixel" id="sun-pixel"></div>
+</div>
+
+<!-- Layer 2: Scrolling Pixel Clouds -->
+<div class="cloud-scroll">
+  <div class="cstrip cs1">
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c ca" style="top:5%;left:60px"></div>
+      <div class="c cb" style="top:12%;left:380px"></div>
+      <div class="c cc" style="top:3%;left:750px"></div>
+      <div class="c ca" style="top:16%;left:1100px"></div>
+      <div class="c cb" style="top:7%;left:1450px"></div>
+      <div class="c cc" style="top:13%;left:1850px"></div>
+      <div class="c ca" style="top:2%;left:2250px"></div>
+      <div class="c cb" style="top:10%;left:2650px"></div>
+    </div>
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c ca" style="top:5%;left:60px"></div>
+      <div class="c cb" style="top:12%;left:380px"></div>
+      <div class="c cc" style="top:3%;left:750px"></div>
+      <div class="c ca" style="top:16%;left:1100px"></div>
+      <div class="c cb" style="top:7%;left:1450px"></div>
+      <div class="c cc" style="top:13%;left:1850px"></div>
+      <div class="c ca" style="top:2%;left:2250px"></div>
+      <div class="c cb" style="top:10%;left:2650px"></div>
+    </div>
+  </div>
+  <div class="cstrip cs2">
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c cc" style="top:26%;left:120px"></div>
+      <div class="c ca" style="top:33%;left:550px"></div>
+      <div class="c cb" style="top:22%;left:1000px"></div>
+      <div class="c cc" style="top:37%;left:1450px"></div>
+      <div class="c ca" style="top:28%;left:1900px"></div>
+      <div class="c cb" style="top:34%;left:2450px"></div>
+    </div>
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c cc" style="top:26%;left:120px"></div>
+      <div class="c ca" style="top:33%;left:550px"></div>
+      <div class="c cb" style="top:22%;left:1000px"></div>
+      <div class="c cc" style="top:37%;left:1450px"></div>
+      <div class="c ca" style="top:28%;left:1900px"></div>
+      <div class="c cb" style="top:34%;left:2450px"></div>
+    </div>
+  </div>
+  <div class="cstrip cs3">
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c cb" style="top:45%;left:200px"></div>
+      <div class="c ca" style="top:52%;left:700px"></div>
+      <div class="c cc" style="top:48%;left:1300px"></div>
+      <div class="c cb" style="top:55%;left:1800px"></div>
+      <div class="c ca" style="top:42%;left:2400px"></div>
+      <div class="c cc" style="top:50%;left:2900px"></div>
+    </div>
+    <div style="position:relative;width:3200px;height:100%;flex-shrink:0">
+      <div class="c cb" style="top:45%;left:200px"></div>
+      <div class="c ca" style="top:52%;left:700px"></div>
+      <div class="c cc" style="top:48%;left:1300px"></div>
+      <div class="c cb" style="top:55%;left:1800px"></div>
+      <div class="c ca" style="top:42%;left:2400px"></div>
+      <div class="c cc" style="top:50%;left:2900px"></div>
+    </div>
+  </div>
+</div>
+
+<nav class="nav">
+  <a class="nav-logo" href="index.html">Juche<em>TV</em><sup>Beta</sup></a>
+  <div class="nav-signal">
+    <span class="nav-signal-dot"></span>
+    3 Live
+  </div>
+  <div style="display:flex;align-items:center;gap:.5rem;">
+    <!-- Local clock display -->
+    <div class="nav-clock" id="navClock">
+      <span class="nav-clock-dot"></span>
+      <span id="clockTime">--:--</span>
+    </div>
+    <button class="nav-theme-toggle" id="quickThemeBtn" onclick="quickToggleTheme()" aria-label="Toggle Day/Night">
+      <span id="quickThemeIcon">&#9728;</span>
+      <span id="quickThemeLabel">Day</span>
+    </button>
+    <button class="nav-settings-btn" onclick="openSettings()" aria-label="Settings">
+      <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59,0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+      Settings
+    </button>
+  </div>
+  <div class="nav-line"></div>
+</nav>
+
+<main class="main">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-eyebrow">
+      <span class="hero-eyebrow-dot"></span>
+      Live Broadcast
+    </div>
+    <h1 class="hero-h1">
+      <span class="line1">Live TV</span>
+      <span class="line2">&amp; Radio</span>
+    </h1>
+    <p class="hero-sub">Korean Central Television, KCBS Radio, and Voice of Korea — streamed live from Pyongyang.</p>
+
+    <div class="stats-row">
+      <div class="stat-chip"><span class="stat-chip-dot"></span><b>3</b> Channels On Air</div>
+      <div class="stat-chip"><b>1</b> TV &middot; <b>2</b> Radio</div>
+      <div class="stat-chip"><b>UTC+9</b> Pyongyang Time</div>
+    </div>
+  </div>
+
+  <!-- TV Section -->
+  <div class="sec-head">
+    <div class="sec-pip"></div>
+    <span class="sec-lbl">
+      <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+      Television
+    </span>
+    <span class="sec-count">01 channel</span>
+  </div>
+
+  <div class="ch-list">
+    <a class="ch-item" href="kctv.html" aria-label="Open KCTV">
+      <div class="ch-inner">
+        <span class="ch-num">01</span>
+        <div class="ch-thumb">
+          <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+        </div>
+        <div class="ch-info">
+          <div class="ch-title">Korean Central Television</div>
+          <div class="ch-sub">&#xC870;&#xC120;&#xC911;&#xC559;&#xD154;&#xB808;&#xB808;&#xBE44;&#xC950; &middot; KCTV &middot; CH 1</div>
+        </div>
+        <div class="ch-right">
+          <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+          <span class="type-pill type-tv">TV &middot; 1080p</span>
+        </div>
+        <svg class="ch-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </a>
+  </div>
+
+  <!-- Radio Section -->
+  <div class="sec-head">
+    <div class="sec-pip"></div>
+    <span class="sec-lbl">
+      <svg viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.89-2-2-2H6.3l8.26-3.34L13.65 1 3.24 6.15zM12 18c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm6-8H6V8h12v2z"/></svg>
+      Radio Stations
+    </span>
+    <span class="sec-count">02 stations</span>
+  </div>
+
+  <div class="ch-list">
+    <a class="ch-item" href="kcbs.html" aria-label="Open KCBS Radio">
+      <div class="ch-inner">
+        <span class="ch-num">02</span>
+        <div class="ch-thumb">
+          <svg viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.89-2-2-2H6.3l8.26-3.34L13.65 1 3.24 6.15zM12 18c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm6-8H6V8h12v2z"/></svg>
+        </div>
+        <div class="ch-info">
+          <div class="ch-title">Korean Central Broadcasting</div>
+          <div class="ch-sub">&#xC870;&#xC120;&#xC911;&#xC559;&#xBC29;&#xC1A1; &middot; KCBS &middot; MW/SW</div>
+        </div>
+        <div class="ch-right">
+          <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+          <span class="type-pill type-radio">Radio</span>
+        </div>
+        <svg class="ch-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </a>
+
+    <a class="ch-item" href="vok.html" aria-label="Open Voice of Korea">
+      <div class="ch-inner">
+        <span class="ch-num">03</span>
+        <div class="ch-thumb">
+          <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zm6.93 6h-2.95c-.32-1.25-.78-2.45-1.38-3.56 1.84.63 3.37 1.91 4.33 3.56zM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96zM4.26 14C4.1 13.36 4 12.69 4 12s.1-1.36.26-2h3.38c-.08.66-.14 1.32-.14 2s.06 1.34.14 2H4.26zm.82 2h2.95c.32 1.25.78 2.45 1.38 3.56-1.84-.63-3.37-1.91-4.33-3.56zm2.95-8H5.08c.96-1.65 2.49-2.93 4.33-3.56C8.81 5.55 8.35 6.75 8.03 8zM12 19.96c-.83-1.2-1.48-2.53-1.91-3.96h3.82c-.43 1.43-1.08 2.76-1.91 3.96zM14.34 14H9.66c-.09-.66-.16-1.32-.16-2s.07-1.35.16-2h4.68c.09.65.16 1.32.16 2s-.07 1.34-.16 2zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95c-.96 1.65-2.49 2.93-4.33 3.56zM16.36 14c.08-.66.14-1.32.14-2s-.06-1.34-.14-2h3.38c.16.64.26 1.31.26 2s-.1 1.36-.26 2h-3.38z"/></svg>
+        </div>
+        <div class="ch-info">
+          <div class="ch-title">Voice of Korea</div>
+          <div class="ch-sub">&#xC870;&#xC120;&#xC758; &#xC18C;&#xB9AC; &middot; VOK &middot; SW/SAT</div>
+        </div>
+        <div class="ch-right">
+          <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+          <span class="type-pill type-radio">Radio &middot; Intl</span>
+        </div>
+        <svg class="ch-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+      </div>
+    </a>
+  </div>
+
+</main>
+
+<footer class="footer">
+  <span>Juche TV</span> &middot; Live Streams via KoryoTV &amp; intchoson.com &middot; For archival &amp; research use
+</footer>
+
+<!-- ══ BOTTOM NAV BAR ══ -->
+<style>
+/* ── BOTTOM NAV ── */
+.bottom-nav{
+  position:fixed;bottom:0;left:0;right:0;z-index:1100;
+  height:60px;
+  background:rgba(15,12,41,.92);
+  backdrop-filter:blur(28px) saturate(200%);
+  -webkit-backdrop-filter:blur(28px) saturate(200%);
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-around;
+  padding:0 .5rem;
+}
+[data-theme="minecraft-day"] .bottom-nav{
+  background:rgba(70,120,190,.92);
+}
+.bn-btn{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:.18rem;
+  flex:1;max-width:90px;
+  background:transparent;border:none;cursor:pointer;
+  color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.45rem;font-weight:600;letter-spacing:1px;
+  text-transform:uppercase;
+  text-decoration:none;
+  padding:.4rem 0;
+  border-radius:10px;
+  transition:color .2s,background .2s;
+}
+.bn-btn:hover,.bn-btn.active{color:var(--red);}
+[data-theme="minecraft-day"] .bn-btn:hover,
+[data-theme="minecraft-day"] .bn-btn.active{color:#2d4a7a;}
+.bn-btn svg{width:20px;height:20px;fill:currentColor;transition:transform .2s;}
+.bn-btn:hover svg,.bn-btn.active svg{transform:translateY(-2px);}
+
+/* More button chevron */
+.bn-more-chevron{
+  display:inline-block;
+  transition:transform .3s cubic-bezier(.22,1,.36,1);
+  margin-left:.15rem;font-size:.55rem;
+}
+.services-open .bn-more-chevron{transform:rotate(180deg);}
+
+/* ── OUR SERVICES PANEL ── */
+.services-panel{
+  position:fixed;bottom:60px;left:0;right:0;z-index:1090;
+  background:rgba(15,12,41,.97);
+  backdrop-filter:blur(32px) saturate(180%);
+  -webkit-backdrop-filter:blur(32px) saturate(180%);
+  border-top:1px solid var(--border-hi);
+  border-radius:22px 22px 0 0;
+  padding:1rem 1.2rem 1.2rem;
+  transform:translateY(100%);
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+  max-height:70vh;overflow-y:auto;
+}
+[data-theme="minecraft-day"] .services-panel{
+  background:rgba(60,100,170,.97);
+}
+.services-panel.open{transform:translateY(0);}
+
+.services-panel-header{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:.9rem;
+  padding-bottom:.75rem;
+  border-bottom:1px solid var(--border);
+}
+.services-panel-title{
+  font-family:'Syne',sans-serif;
+  font-size:1rem;font-weight:800;letter-spacing:-.02em;
+  color:var(--text);
+  display:flex;align-items:center;gap:.5rem;
+}
+.services-panel-title svg{width:16px;height:16px;fill:var(--red);}
+.services-panel-close{
+  width:28px;height:28px;border-radius:50%;
+  border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all .2s;
+}
+.services-panel-close:hover{color:#fff;border-color:var(--border-hi);background:rgba(255,255,255,.05);}
+.services-panel-close svg{width:13px;height:13px;fill:currentColor;}
+
+.services-list{display:flex;flex-direction:column;gap:.55rem;}
+.service-item{
+  display:flex;align-items:center;gap:1rem;
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:16px;padding:1rem 1.2rem;
+  cursor:pointer;text-decoration:none;
+  transition:all .25s cubic-bezier(.22,1,.36,1);
+  position:relative;overflow:hidden;
+}
+.service-item::after{
+  content:'';position:absolute;left:0;top:15%;bottom:15%;width:2.5px;
+  background:linear-gradient(180deg,transparent,var(--red),transparent);
+  border-radius:0 2px 2px 0;opacity:0;transition:opacity .25s;
+}
+.service-item:hover{
+  border-color:rgba(180,144,255,.3);
+  transform:translateY(-2px);
+  box-shadow:0 12px 40px rgba(0,0,0,.6);
+}
+.service-item:hover::after{opacity:1;}
+[data-theme="minecraft-day"] .service-item:hover{border-color:rgba(58,95,154,.3);}
+
+.service-icon{
+  width:46px;height:46px;border-radius:13px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--bg3),var(--bg4));
+  border:1px solid var(--border-hi);
+  font-size:1.3rem;
+}
+.service-info{flex:1;min-width:0;}
+.service-name{
+  font-family:'Syne',sans-serif;
+  font-size:.9rem;font-weight:700;
+  color:var(--text);margin-bottom:.18rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.service-desc{
+  font-size:.62rem;color:var(--muted);
+  font-family:'JetBrains Mono',monospace;
+  letter-spacing:.2px;line-height:1.5;
+}
+.service-badge{
+  font-size:.48rem;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;
+  border-radius:6px;padding:.2rem .5rem;flex-shrink:0;
+  display:inline-flex;align-items:center;gap:.25rem;
+}
+.badge-dev{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25);}
+.badge-new{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);}
+
+.service-arrow{width:16px;height:16px;fill:var(--muted2);flex-shrink:0;transition:fill .2s,transform .2s;}
+.service-item:hover .service-arrow{fill:var(--red);transform:translateX(3px);}
+
+/* Overlay scrim when panel open */
+.services-scrim{
+  position:fixed;inset:0;z-index:1080;
+  background:rgba(0,0,0,.45);
+  backdrop-filter:blur(4px);
+  -webkit-backdrop-filter:blur(4px);
+  display:none;
+}
+.services-scrim.open{display:block;}
+
+/* Adjust main padding for bottom nav */
+.main{padding-bottom:calc(5rem + 60px) !important;}
+</style>
+
+<!-- Services Panel Scrim -->
+<div class="services-scrim" id="servicesScrim" onclick="closeServices()"></div>
+
+<!-- Our Services Panel -->
+<div class="services-panel" id="servicesPanel">
+  <div class="services-panel-header">
+    <div class="services-panel-title">
+      <svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      Our Services!
+    </div>
+    <button class="services-panel-close" onclick="closeServices()">
+      <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+    </button>
+  </div>
+  <div class="services-list">
+
+    <!-- BlockyTom's Minecraft Launcher -->
+    <div class="service-item" onclick="openLauncherPage()">
+      <div class="service-icon">&#x1F7EB;</div>
+      <div class="service-info">
+        <div class="service-name">BlockyTom's Minecraft Launcher</div>
+        <div class="service-desc">Mobile Java Edition launcher &middot; Active development</div>
+      </div>
+      <span class="service-badge badge-dev">&#x26A0; Dev</span>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+    </div>
+
+    <!-- Koryo TV Videos Extraction Tool -->
+    <a class="service-item" href="https://koryo-extraction.vercel.app/" target="_blank" rel="noopener">
+      <div class="service-icon">&#x1F4F9;</div>
+      <div class="service-info">
+        <div class="service-name">Koryo TV Extraction Tool</div>
+        <div class="service-desc">Extract &amp; download Koryo TV video content</div>
+      </div>
+      <span class="service-badge badge-new">&#x2605; New</span>
+      <svg class="service-arrow" viewBox="0 0 24 24"><path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/></svg>
+    </a>
+
+  </div>
+</div>
+
+<!-- Bottom Navigation Bar -->
+<nav class="bottom-nav" id="bottomNav">
+  <a class="bn-btn" href="tv-channels.html" aria-label="Home">
+    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+    Home
+  </a>
+  <a class="bn-btn" href="kctv.html" aria-label="TV">
+    <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/></svg>
+    TV
+  </a>
+  <a class="bn-btn" href="kcbs.html" aria-label="Radio">
+    <svg viewBox="0 0 24 24"><path d="M3.24 6.15C2.51 6.43 2 7.17 2 8v12c0 1.1.89 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.89-2-2-2H6.3l8.26-3.34L13.65 1 3.24 6.15zM12 18c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm6-8H6V8h12v2z"/></svg>
+    Radio
+  </a>
+  <button class="bn-btn" id="moreBtn" onclick="toggleServices()" aria-label="More">
+    <svg viewBox="0 0 24 24"><path d="M6 10c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm12 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm-6 0c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+    More <span class="bn-more-chevron">&#x25B2;</span>
+  </button>
+</nav>
+
+<!-- BlockyTom Launcher Page (full-screen overlay) -->
+<div id="launcherPage" style="display:none;position:fixed;inset:0;z-index:9500;overflow-y:auto;background:var(--sky-a);">
+<style>
+.lp-wrap{
+  max-width:680px;margin:0 auto;
+  padding:calc(var(--nav-h,64px) + 2rem) 1.5rem 5rem;
+  animation:fadeUp .4s cubic-bezier(.22,1,.36,1) forwards;
+}
+.lp-back{
+  display:inline-flex;align-items:center;gap:.5rem;
+  color:var(--muted);font-size:.76rem;font-weight:600;
+  text-decoration:none;letter-spacing:.2px;
+  border:1px solid var(--border);border-radius:40px;padding:.38rem .95rem;
+  background:transparent;cursor:pointer;
+  transition:all .2s;margin-bottom:2.2rem;
+}
+.lp-back:hover{color:var(--text);border-color:var(--border-hi);background:rgba(255,255,255,.04);}
+.lp-back svg{width:13px;height:13px;fill:currentColor;flex-shrink:0;}
+.lp-eyebrow{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.58rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:1.1rem;
+  background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.22);
+  border-radius:40px;padding:.3rem .85rem;
+}
+.lp-eyebrow-dot{width:6px;height:6px;border-radius:50%;background:#fbbf24;animation:pulseDot 1.4s ease-in-out infinite;flex-shrink:0;}
+.lp-h1{
+  font-family:'Syne',sans-serif;
+  font-size:clamp(2rem,7vw,3.4rem);
+  font-weight:800;letter-spacing:-.04em;
+  color:#fff;line-height:1.02;margin-bottom:.9rem;
+  text-shadow:3px 3px 0 rgba(0,0,0,0.35);
+}
+[data-theme="minecraft-day"] .lp-h1{color:#0e1f40;text-shadow:none;}
+.lp-h1 span{color:#fbbf24;-webkit-text-fill-color:#fbbf24;}
+[data-theme="minecraft-day"] .lp-h1 span{color:#c47d00;-webkit-text-fill-color:#c47d00;}
+.lp-badge-row{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:1.8rem;}
+.lp-badge{
+  font-size:.54rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  border-radius:7px;padding:.22rem .6rem;
+  display:inline-flex;align-items:center;gap:.3rem;
+}
+.lp-badge-dev{background:rgba(245,158,11,.12);color:#fbbf24;border:1px solid rgba(245,158,11,.25);}
+.lp-badge-java{background:rgba(99,102,241,.15);color:#a5b4fc;border:1px solid rgba(99,102,241,.22);}
+.lp-badge-mobile{background:rgba(34,197,94,.1);color:#4ade80;border:1px solid rgba(34,197,94,.2);}
+.lp-card{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:20px;padding:1.4rem 1.5rem;margin-bottom:1rem;
+  backdrop-filter:blur(12px);position:relative;overflow:hidden;
+}
+.lp-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(245,158,11,.25),transparent);
+}
+.lp-card-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:.52rem;font-weight:700;letter-spacing:2.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:.7rem;
+  display:flex;align-items:center;gap:.5rem;
+}
+.lp-card-label::after{content:'';flex:1;height:1px;background:var(--border);}
+.lp-card-body{
+  font-size:.88rem;line-height:1.85;color:var(--text);font-weight:400;
+}
+.lp-card-body strong{color:var(--text);font-weight:700;}
+.lp-card-body a{color:#a78bfa;text-decoration:none;}
+[data-theme="minecraft-day"] .lp-card-body a{color:#3a5f9a;}
+.lp-card-body a:hover{text-decoration:underline;}
+.lp-notice{
+  background:rgba(245,158,11,.07);
+  border:1px solid rgba(245,158,11,.2);
+  border-radius:14px;padding:1rem 1.2rem;
+  display:flex;gap:.75rem;align-items:flex-start;
+  font-size:.78rem;color:var(--text);line-height:1.7;
+}
+.lp-notice-icon{font-size:1.1rem;flex-shrink:0;margin-top:.05rem;}
+</style>
+<div class="lp-wrap">
+  <button class="lp-back" onclick="closeLauncherPage()">
+    <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+    Back
+  </button>
+
+  <div class="lp-eyebrow">
+    <span class="lp-eyebrow-dot"></span>
+    Active Development
+  </div>
+
+  <h1 class="lp-h1">BlockyTom's<br><span>Minecraft Launcher</span></h1>
+
+  <div class="lp-badge-row">
+    <span class="lp-badge lp-badge-dev">&#x26A0; In Development</span>
+    <span class="lp-badge lp-badge-java">Java Edition</span>
+    <span class="lp-badge lp-badge-mobile">&#x1F4F1; Mobile</span>
+  </div>
+
+  <div class="lp-card">
+    <div class="lp-card-label">Overview</div>
+    <div class="lp-card-body">
+      <strong>BlockyTom's Minecraft Launcher</strong> is a mobile launcher for <strong>Minecraft: Java Edition</strong>, designed to bring the full Java Edition experience to handheld devices. The launcher is currently in <strong>active development</strong> and is not yet available for public release.
+    </div>
+  </div>
+
+  <div class="lp-card">
+    <div class="lp-card-label">Foundation</div>
+    <div class="lp-card-body">
+      This launcher is built upon the foundation of <strong><a href="https://github.com/FCL-Team/FoldCraftLauncher" target="_blank" rel="noopener">Fold Craft Launcher (FCL)</a></strong> — a well-established and widely trusted open-source Minecraft Java launcher for Android. FCL provides the core runtime and compatibility layer that makes Java Edition playable on mobile hardware. BlockyTom's Launcher extends this foundation with additional features, improvements, and a refined user experience.
+    </div>
+  </div>
+
+  <div class="lp-card">
+    <div class="lp-card-label">Platform &amp; Compatibility</div>
+    <div class="lp-card-body">
+      Designed exclusively for <strong>mobile devices</strong> running Android. Java Edition support requires device-specific runtime handling, which the launcher manages automatically through its FCL-based backend. Performance will vary depending on hardware capability.
+    </div>
+  </div>
+
+  <div class="lp-notice">
+    <span class="lp-notice-icon">&#x26A0;&#xFE0F;</span>
+    <span>This launcher is currently in <strong>active development</strong>. Features, availability, and compatibility are subject to change. A public release date has not yet been announced. Stay tuned for future updates.</span>
+  </div>
+</div>
+</div>
+
+
+<!-- Settings Modal -->
+<div class="settings-overlay" id="settings-overlay" onclick="closeSettingsOutside(event)">
+  <div class="settings-modal">
+    <div class="settings-head">
+      <div class="settings-title">
+        <svg viewBox="0 0 24 24"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59,0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+        Settings
+      </div>
+      <button class="settings-close" onclick="closeSettings()">
+        <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+      </button>
+    </div>
+    <div class="settings-body">
+
+      <!-- Theme section -->
+      <div>
+        <div class="settings-sec-label">
+          Theme
+          <span class="auto-badge" id="autoBadge">&#9670; Auto</span>
+        </div>
+        <div class="theme-grid">
+          <div class="theme-card" id="theme-card-night" onclick="setTheme('minecraft-night',true)">
+            <div class="theme-swatch swatch-night"></div>
+            <div class="theme-info">
+              <div class="theme-name">Night Sky</div>
+              <div class="theme-desc">Twilight purple &middot; stars &middot; pixel clouds</div>
+            </div>
+            <div class="theme-check">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+          <div class="theme-card" id="theme-card-day" onclick="setTheme('minecraft-day',true)">
+            <div class="theme-swatch swatch-day"></div>
+            <div class="theme-info">
+              <div class="theme-name">Day Sky</div>
+              <div class="theme-desc">Blue sky &middot; white clouds &middot; bright</div>
+            </div>
+            <div class="theme-check">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+          <div class="theme-card" id="theme-card-auto" onclick="setAutoTheme()">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0f0c29 0%,#24205a 45%,#7ab0e0 55%,#a8d4f5 100%);display:flex;align-items:center;justify-content:center;">
+              <span style="font-size:.9rem;">&#9789;</span>
+            </div>
+            <div class="theme-info">
+              <div class="theme-name">Auto (Local Time)</div>
+              <div class="theme-desc">Follows your device clock &middot; 6am–8pm = day</div>
+            </div>
+            <div class="theme-check" id="theme-check-auto">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Font section (synced from KCTV) -->
+      <div>
+        <div class="settings-sec-label">Font</div>
+        <div class="theme-grid">
+          <div class="theme-card" id="font-card-default" onclick="setFont('default')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,rgba(15,12,41,.9),rgba(36,32,90,.9));display:flex;align-items:center;justify-content:center;">
+              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-size:.75rem;font-weight:800;color:rgba(255,255,255,.8);">Aa</span>
+            </div>
+            <div class="theme-info">
+              <div class="theme-name font-name">Default</div>
+              <div class="theme-desc">Plus Jakarta Sans &middot; clean &amp; modern</div>
+            </div>
+            <div class="theme-check">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+          <div class="theme-card" id="font-card-minecraft" onclick="setFont('minecraft')">
+            <div class="theme-swatch" style="background:linear-gradient(135deg,#0d0a1a,#1a1530 50%,#2e7d32 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;">
+              <span style="font-family:'Press Start 2P',monospace;font-size:.42rem;color:rgba(255,255,255,.85);line-height:1.6;text-shadow:2px 2px 0 rgba(0,0,0,.5);">Aa</span>
+              <span style="position:absolute;bottom:2px;right:3px;font-size:.48rem;opacity:.6;">&#x1F7EB;</span>
+            </div>
+            <div class="theme-info">
+              <div class="theme-name font-name">Minecraft</div>
+              <div class="theme-desc">Press Start 2P &middot; Mojang pixel style</div>
+            </div>
+            <div class="theme-check">
+              <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== STAR GENERATOR =====
+!function(){
+  var c = document.getElementById('stars');
+  for(var i = 0; i < 80; i++){
+    var s = document.createElement('div');
+    s.className = 'star' + (Math.random() > 0.5 ? ' tw' : '');
+    s.style.cssText =
+      'left:' + (Math.random() * 100) + '%;' +
+      'top:' + (Math.random() * 70) + '%;' +
+      'width:' + (Math.random() > 0.7 ? 3 : 2) + 'px;' +
+      'height:' + (Math.random() > 0.7 ? 3 : 2) + 'px;' +
+      'opacity:' + (0.3 + Math.random() * 0.7) + ';' +
+      'animation-delay:' + (Math.random() * 5) + 's';
+    c.appendChild(s);
+  }
+}();
+
+// ===== STORAGE KEYS =====
+var THEME_KEY = 'juche-tv-theme';
+var FONT_KEY  = 'juche-tv-font';
+var AUTO_KEY  = 'juche-tv-auto-theme';
+
+// ===== LOCAL TIME AUTO THEME =====
+// Daytime: 6:00 AM – 8:00 PM (hour 6..19 inclusive)
+function isLocalDaytime() {
+  var h = new Date().getHours();
+  return h >= 6 && h < 20;
+}
+
+function getAutoTheme() {
+  return isLocalDaytime() ? 'minecraft-day' : 'minecraft-night';
+}
+
+// ===== CLOCK DISPLAY =====
+function updateClock() {
+  var now = new Date();
+  var h = now.getHours();
+  var m = now.getMinutes();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  var h12 = h % 12 || 12;
+  var mStr = m < 10 ? '0' + m : '' + m;
+  var el = document.getElementById('clockTime');
+  if(el) el.textContent = h12 + ':' + mStr + ' ' + ampm;
+}
+updateClock();
+setInterval(updateClock, 30000); // update every 30s
+
+// ===== DUSK/DAWN TRANSITION ANIMATION =====
+var transitionTimer = null;
+function playDuskAnimation(onDone) {
+  var dusk = document.getElementById('sky-dusk');
+  var html = document.documentElement;
+  html.classList.add('sky-transitioning');
+  setTimeout(function() {
+    html.classList.remove('sky-transitioning');
+    if(onDone) onDone();
+  }, 1800);
+}
+
+// ===== THEME ENGINE =====
+function applyTheme(theme, withAnimation) {
+  var html = document.documentElement;
+
+  if(withAnimation) {
+    playDuskAnimation(function() {
+      html.setAttribute('data-theme', theme);
+      finalizeThemeUI(theme);
+    });
+  } else {
+    html.setAttribute('data-theme', theme);
+    finalizeThemeUI(theme);
+  }
+}
+
+function finalizeThemeUI(theme) {
+  var meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.content = theme === 'minecraft-day' ? '#5a8fcc' : '#0f0c29';
+  updateThemeCards(theme);
+  updateQuickToggle(theme);
+}
+
+function updateThemeCards(theme) {
+  var nCard = document.getElementById('theme-card-night');
+  var dCard = document.getElementById('theme-card-day');
+  var aCard = document.getElementById('theme-card-auto');
+  var aCheck = document.getElementById('theme-check-auto');
+  var isAuto = localStorage.getItem(AUTO_KEY) === '1';
+
+  if(nCard) nCard.className = 'theme-card' + (!isAuto && theme === 'minecraft-night' ? ' active-night' : '');
+  if(dCard) dCard.className = 'theme-card' + (!isAuto && theme === 'minecraft-day' ? ' active-day' : '');
+
+  // Auto card
+  if(aCard) {
+    aCard.className = 'theme-card' + (isAuto ? (theme === 'minecraft-day' ? ' active-day' : ' active-night') : '');
+  }
+  if(aCheck) {
+    aCheck.style.background = isAuto ? (theme === 'minecraft-day' ? '#3a6faa' : 'var(--red)') : '';
+    aCheck.style.borderColor = isAuto ? (theme === 'minecraft-day' ? '#3a6faa' : 'var(--red)') : '';
+    var svg = aCheck.querySelector('svg');
+    if(svg) svg.style.opacity = isAuto ? '1' : '0';
+  }
+
+  // Auto badge
+  var badge = document.getElementById('autoBadge');
+  if(badge) {
+    badge.className = 'auto-badge' + (isAuto ? '' : ' inactive');
+  }
+}
+
+function updateQuickToggle(theme) {
+  var btn = document.getElementById('quickThemeBtn');
+  var icon = document.getElementById('quickThemeIcon');
+  var label = document.getElementById('quickThemeLabel');
+  if(!btn || !icon || !label) return;
+  if(theme === 'minecraft-day') {
+    icon.innerHTML = '&#9790;'; // Moon
+    label.textContent = 'Night';
+  } else {
+    icon.innerHTML = '&#9728;'; // Sun
+    label.textContent = 'Day';
+  }
+}
+
+function setTheme(theme, manual) {
+  if(manual) {
+    // User manually picked — disable auto
+    localStorage.setItem(AUTO_KEY, '0');
+  }
+  localStorage.setItem(THEME_KEY, theme);
+  applyTheme(theme, !!manual);
+}
+
+function setAutoTheme() {
+  localStorage.setItem(AUTO_KEY, '1');
+  var autoTheme = getAutoTheme();
+  localStorage.setItem(THEME_KEY, autoTheme);
+  applyTheme(autoTheme, true);
+}
+
+function quickToggleTheme() {
+  // Disable auto when manually toggling
+  localStorage.setItem(AUTO_KEY, '0');
+  var current = document.documentElement.getAttribute('data-theme') || 'minecraft-night';
+  var next = current === 'minecraft-night' ? 'minecraft-day' : 'minecraft-night';
+  setTheme(next, true);
+}
+
+// ===== FONT ENGINE (from kctv.html) =====
+function applyFont(font) {
+  var html = document.documentElement;
+  if(font === 'minecraft') {
+    html.setAttribute('data-font', 'minecraft');
+  } else {
+    html.removeAttribute('data-font');
+  }
+  var dCard = document.getElementById('font-card-default');
+  var mCard = document.getElementById('font-card-minecraft');
+  if(dCard && mCard) {
+    dCard.className = 'theme-card' + (font !== 'minecraft' ? ' active-font-default' : '');
+    mCard.className = 'theme-card' + (font === 'minecraft' ? ' active-font-minecraft' : '');
+  }
+}
+
+function setFont(font) {
+  localStorage.setItem(FONT_KEY, font);
+  applyFont(font);
+}
+
+// ===== MODAL =====
+function openSettings() {
+  document.getElementById('settings-overlay').classList.add('open');
+}
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+function closeSettingsOutside(e) {
+  if(e.target === document.getElementById('settings-overlay')) closeSettings();
+}
+document.addEventListener('keydown', function(e) {
+  if(e.key === 'Escape') closeSettings();
+});
+
+// ===== INIT =====
+(function() {
+  var savedAuto  = localStorage.getItem(AUTO_KEY);
+  var savedFont  = localStorage.getItem(FONT_KEY) || 'default';
+
+  var themeToApply;
+  if(savedAuto === null) {
+    // First visit: auto mode ON by default
+    localStorage.setItem(AUTO_KEY, '1');
+    themeToApply = getAutoTheme();
+    localStorage.setItem(THEME_KEY, themeToApply);
+  } else if(savedAuto === '1') {
+    // Auto mode: use device time
+    themeToApply = getAutoTheme();
+    localStorage.setItem(THEME_KEY, themeToApply);
+  } else {
+    // Manual: use saved preference
+    themeToApply = localStorage.getItem(THEME_KEY) || 'minecraft-night';
+  }
+
+  // Apply immediately without animation on load
+  document.documentElement.setAttribute('data-theme', themeToApply);
+  finalizeThemeUI(themeToApply);
+  applyFont(savedFont);
+
+  // Check every minute if auto mode is on and update if hour boundary crossed
+  setInterval(function() {
+    if(localStorage.getItem(AUTO_KEY) === '1') {
+      var newTheme = getAutoTheme();
+      var current = document.documentElement.getAttribute('data-theme');
+      if(newTheme !== current) {
+        localStorage.setItem(THEME_KEY, newTheme);
+        applyTheme(newTheme, true); // animate the transition
+      }
+    }
+    updateClock();
+  }, 60000);
+})();
+
+// ===== OUR SERVICES PANEL =====
+function toggleServices() {
+  var panel = document.getElementById('servicesPanel');
+  var scrim = document.getElementById('servicesScrim');
+  var btn   = document.getElementById('moreBtn');
+  if(panel.classList.contains('open')) {
+    closeServices();
+  } else {
+    panel.classList.add('open');
+    scrim.classList.add('open');
+    btn.classList.add('services-open');
+    document.body.style.overflow = 'hidden';
+  }
+}
+function closeServices() {
+  var panel = document.getElementById('servicesPanel');
+  var scrim = document.getElementById('servicesScrim');
+  var btn   = document.getElementById('moreBtn');
+  panel.classList.remove('open');
+  scrim.classList.remove('open');
+  if(btn) btn.classList.remove('services-open');
+  document.body.style.overflow = '';
+}
+
+// ===== LAUNCHER PAGE =====
+function openLauncherPage() {
+  closeServices();
+  var lp = document.getElementById('launcherPage');
+  lp.style.display = 'block';
+  window.scrollTo(0,0);
+}
+function closeLauncherPage() {
+  var lp = document.getElementById('launcherPage');
+  lp.style.display = 'none';
+}
+</script>
+
+</body>
+</html>
